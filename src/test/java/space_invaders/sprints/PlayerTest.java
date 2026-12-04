@@ -28,7 +28,7 @@ public class PlayerTest {
         field.setInt(player, dx);
     }
 
-    private int getPlayerDx() throws Exception{
+    private int getPlayerDx() throws Exception {
         Field field = player.getClass().getSuperclass().getDeclaredField("dx");
         field.setAccessible(true);
         return field.getInt(player);
@@ -39,30 +39,27 @@ public class PlayerTest {
         return new KeyEvent(component, id, System.currentTimeMillis(), 0, keyCode, KeyEvent.CHAR_UNDEFINED);
     }
 
-
     // ==================== PRUEBAS DEL MÉTODO act() ====================
+    private static final int LIMITE_IZQ = Commons.BORDER_LEFT;                              // 5
+    private static final int LIMITE_DER = Commons.BOARD_WIDTH - 2 * Commons.PLAYER_WIDTH;   // 328
 
     @Test
-    @DisplayName("BVT-1: Límite inferior (x = 0, dx = -2 -> x = 0)")
     public void testBVT1_XMinimoDxNegativo() throws Exception {
-        player.setX(0);
+        player.setX(LIMITE_IZQ);
         setPlayerDx(-2);
         player.act();
-        assertEquals(0, player.getX());
+        assertEquals(LIMITE_IZQ, player.getX());
     }
 
     @Test
-    @DisplayName("BVT-2: Límite inferior + 1 (x = 1, dx = -2 -> x = 0)")
-    public void testBVT2_XIntermedioIzquierdaDxNegativo() throws Exception {
-        player.setX(1);
+    public void testBVT2_XMinimoMasDosDxNegativo() throws Exception {
+        player.setX(LIMITE_IZQ + 2);
         setPlayerDx(-2);
         player.act();
-        assertEquals(0, player.getX());
+        assertEquals(LIMITE_IZQ, player.getX());
     }
 
-
     @Test
-    @DisplayName("BVT-3: Nominal (x = 179, dx = -2 -> x = 177)")
     public void testBVT3_XCentroDxNegativo() throws Exception {
         player.setX(179);
         setPlayerDx(-2);
@@ -71,81 +68,72 @@ public class PlayerTest {
     }
 
     @Test
-    @DisplayName("BVT-4: Límite superior - 1 (x = 357, dx = 2 -> x = 358)")
-    public void testBVT4_XIntermedioDerechaDxPositivo() throws Exception {
-        player.setX(357);
+    public void testBVT4_XMaximoMenosDosDxPositivo() throws Exception {
+        player.setX(LIMITE_DER - 2);
         setPlayerDx(2);
         player.act();
-        assertEquals(Commons.BOARD_WIDTH, player.getX());
+        assertEquals(LIMITE_DER, player.getX());
     }
 
     @Test
-    @DisplayName("BVT-5: Límite superior (x = 358, dx = 2 -> x = 358)")
     public void testBVT5_XMaximoDxPositivo() throws Exception {
-        player.setX(Commons.BOARD_WIDTH);
+        player.setX(LIMITE_DER);
         setPlayerDx(2);
         player.act();
-        assertEquals(Commons.BOARD_WIDTH, player.getX());
+        assertEquals(LIMITE_DER, player.getX());
     }
 
     // ==================== PRUEBAS DEL MÉTODO keyPressed(KeyEvent) ====================
 
     @Test
-    @DisplayName("KP-1: Pulsar flecha izquierda (VK_LEFT) con dx=0 -> dx=-2")
     public void testKP1_TeclaIzquierda() throws Exception {
         setPlayerDx(0);
-        KeyEvent event = crearKeyEvent(KeyEvent.KEY_PRESSED, KeyEvent.VK_LEFT);
-        player.keyPressed(event);
+        player.keyPressed(crearKeyEvent(KeyEvent.KEY_PRESSED, KeyEvent.VK_LEFT));
         assertEquals(-2, getPlayerDx());
     }
 
     @Test
-    @DisplayName("KP-2: Pulsar flecha derecha (VK_RIGHT) con dx=0 -> dx=2")
     public void testKP2_TeclaDerecha() throws Exception {
         setPlayerDx(0);
-        KeyEvent event = crearKeyEvent(KeyEvent.KEY_PRESSED, KeyEvent.VK_RIGHT);
-        player.keyPressed(event);
+        player.keyPressed(crearKeyEvent(KeyEvent.KEY_PRESSED, KeyEvent.VK_RIGHT));
         assertEquals(2, getPlayerDx());
     }
 
     @Test
-    @DisplayName("KP-3: Pulsar otra tecla (VK_SPACE) con dx=0 -> dx=0 (no cambia)")
     public void testKP3_TeclaEspacio() throws Exception {
         setPlayerDx(0);
-        KeyEvent event = crearKeyEvent(KeyEvent.KEY_PRESSED, KeyEvent.VK_SPACE);
-        player.keyPressed(event);
+        player.keyPressed(crearKeyEvent(KeyEvent.KEY_PRESSED, KeyEvent.VK_SPACE));
         assertEquals(0, getPlayerDx());
     }
+
+    // ==================== PRUEBAS DEL MÉTODO keyReleased(KeyEvent) ====================
 
     @Test
     public void testKR1_TeclaIzquierdaLiberada() throws Exception {
         setPlayerDx(-2);
-        KeyEvent event = crearKeyEvent(KeyEvent.KEY_RELEASED, KeyEvent.VK_LEFT);
-        player.keyReleased(event);
+        player.keyReleased(crearKeyEvent(KeyEvent.KEY_RELEASED, KeyEvent.VK_LEFT));
         assertEquals(0, getPlayerDx());
     }
 
     @Test
     public void testKR2_TeclaDerechaLiberada() throws Exception {
         setPlayerDx(2);
-        KeyEvent event = crearKeyEvent(KeyEvent.KEY_RELEASED, KeyEvent.VK_RIGHT);
-        player.keyReleased(event);
+        player.keyReleased(crearKeyEvent(KeyEvent.KEY_RELEASED, KeyEvent.VK_RIGHT));
         assertEquals(0, getPlayerDx());
     }
 
     @Test
     public void testKR3_TeclaEspacioLiberada() throws Exception {
         setPlayerDx(2);
-        KeyEvent event = crearKeyEvent(KeyEvent.KEY_RELEASED, KeyEvent.VK_SPACE);
-        player.keyReleased(event);
+        player.keyReleased(crearKeyEvent(KeyEvent.KEY_RELEASED, KeyEvent.VK_SPACE));
         assertEquals(2, getPlayerDx());
     }
+
+    // ==================== PRUEBAS DEL MÉTODO initPlayer() ====================
 
     @Test
     public void testINIT1_PosicionInicial() {
         assertEquals(Commons.BOARD_WIDTH / 2, player.getX());
         assertEquals(Commons.GROUND - 10, player.getY());
     }
-
-
 }

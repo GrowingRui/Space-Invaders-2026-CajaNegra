@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertAll;
 
 public class BoardTest {
 
@@ -168,115 +169,129 @@ public class BoardTest {
 
 
     // ==================== PRUEBAS DEL MÉTODO update_aliens() ====================
+    // Borde izquierdo = BORDER_LEFT = 5
+    // Borde derecho  = BOARD_WIDTH - BORDER_RIGHT = 328
+    // Invasión       = y >= GROUND - ALIEN_HEIGHT = 278
+    private static final int IZQ = Commons.BORDER_LEFT;
+    private static final int DER = Commons.BOARD_WIDTH - Commons.BORDER_RIGHT;
+    private static final int INVASION = Commons.GROUND - Commons.ALIEN_HEIGHT;
+
+    private void comprobarAlien(Alien alien, int x, int y, int dir) {
+        assertAll(
+                () -> assertEquals(x, alien.getX(), "x"),
+                () -> assertEquals(y, alien.getY(), "y"),
+                () -> assertEquals(dir, board.getDirection(), "direction"),
+                () -> assertTrue(board.isInGame(), "inGame"));
+    }
 
     @Test
+    @DisplayName("UALIEN-1: Nominal (166, 151, dir 1 -> x = 167, y = 151, dir 1)")
     public void testUalien1Nominal() {
         Alien alien = prepararUnicoAlien(166, 151, 1);
         ejecutarMetodoPrivado("update_aliens");
-        assertEquals(167, alien.getX());
-        assertEquals(151, alien.getY());
-        assertEquals(1, board.getDirection());
-        assertTrue(board.isInGame());
+        comprobarAlien(alien, 167, 151, 1);
     }
 
     @Test
+    @DisplayName("UALIEN-2: x = min - 1 (4, 151, dir -1 -> gira y baja: x = 5, y = 166, dir 1)")
     public void testUalien2XMinMenosUno() {
-        Alien alien = prepararUnicoAlien(Commons.BORDER_LEFT - 1, 151, -1);
+        Alien alien = prepararUnicoAlien(IZQ - 1, 151, -1);
         ejecutarMetodoPrivado("update_aliens");
-        assertEquals(1, board.getDirection());
-        assertEquals(151 + Commons.GO_DOWN, alien.getY());
+        comprobarAlien(alien, IZQ, 151 + Commons.GO_DOWN, 1);
     }
 
     @Test
+    @DisplayName("UALIEN-3: x = min (5, 151, dir -1 -> gira y baja: x = 6, y = 166, dir 1)")
     public void testUalien3XMin() {
-        Alien alien = prepararUnicoAlien(Commons.BORDER_LEFT, 151, -1);
+        Alien alien = prepararUnicoAlien(IZQ, 151, -1);
         ejecutarMetodoPrivado("update_aliens");
-        assertEquals(1, board.getDirection());
-        assertEquals(151 + Commons.GO_DOWN, alien.getY());
+        comprobarAlien(alien, IZQ + 1, 151 + Commons.GO_DOWN, 1);
     }
 
     @Test
+    @DisplayName("UALIEN-4: x = min + 1 (6, 151, dir -1 -> no gira: x = 5, y = 151, dir -1)")
     public void testUalien4XMinMasUno() {
-        Alien alien = prepararUnicoAlien(Commons.BORDER_LEFT + 1, 151, -1);
+        Alien alien = prepararUnicoAlien(IZQ + 1, 151, -1);
         ejecutarMetodoPrivado("update_aliens");
-        assertEquals(Commons.BORDER_LEFT, alien.getX());
-        assertEquals(151, alien.getY());
-        assertEquals(-1, board.getDirection());
+        comprobarAlien(alien, IZQ, 151, -1);
     }
 
     @Test
+    @DisplayName("UALIEN-5: x = max - 1 (327, 151, dir 1 -> no gira: x = 328, y = 151, dir 1)")
     public void testUalien5XMaxMenosUno() {
-        Alien alien = prepararUnicoAlien(Commons.BOARD_WIDTH - Commons.BORDER_RIGHT - 1, 151, 1);
+        Alien alien = prepararUnicoAlien(DER - 1, 151, 1);
         ejecutarMetodoPrivado("update_aliens");
-        assertEquals(Commons.BOARD_WIDTH - Commons.BORDER_RIGHT, alien.getX());
-        assertEquals(151, alien.getY());
-        assertEquals(1, board.getDirection());
+        comprobarAlien(alien, DER, 151, 1);
     }
 
     @Test
+    @DisplayName("UALIEN-6: x = max (328, 151, dir 1 -> gira y baja: x = 327, y = 166, dir -1)")
     public void testUalien6XMax() {
-        Alien alien = prepararUnicoAlien(Commons.BOARD_WIDTH - Commons.BORDER_RIGHT, 151, 1);
+        Alien alien = prepararUnicoAlien(DER, 151, 1);
         ejecutarMetodoPrivado("update_aliens");
-        assertEquals(-1, board.getDirection());
-        assertEquals(151 + Commons.GO_DOWN, alien.getY());
+        comprobarAlien(alien, DER - 1, 151 + Commons.GO_DOWN, -1);
     }
 
     @Test
+    @DisplayName("UALIEN-7: x = max + 1 (329, 151, dir 1 -> gira y baja: x = 328, y = 166, dir -1)")
     public void testUalien7XMaxMasUno() {
-        Alien alien = prepararUnicoAlien(Commons.BOARD_WIDTH - Commons.BORDER_RIGHT + 1, 151, 1);
+        Alien alien = prepararUnicoAlien(DER + 1, 151, 1);
         ejecutarMetodoPrivado("update_aliens");
-        assertEquals(-1, board.getDirection());
-        assertEquals(151 + Commons.GO_DOWN, alien.getY());
+        comprobarAlien(alien, DER, 151 + Commons.GO_DOWN, -1);
     }
 
     @Test
+    @DisplayName("UALIEN-8: y = min - 1 (166, -1, dir 1 -> x = 167, y = -1, sin invasión)")
     public void testUalien8YMinMenosUno() {
         Alien alien = prepararUnicoAlien(166, -1, 1);
         ejecutarMetodoPrivado("update_aliens");
-        assertEquals(167, alien.getX());
-        assertEquals(-1, alien.getY());
-        assertTrue(board.isInGame());
+        comprobarAlien(alien, 167, -1, 1);
     }
 
     @Test
+    @DisplayName("UALIEN-9: y = min (166, 0, dir 1 -> x = 167, y = 0, sin invasión)")
     public void testUalien9YMin() {
         Alien alien = prepararUnicoAlien(166, 0, 1);
         ejecutarMetodoPrivado("update_aliens");
-        assertEquals(167, alien.getX());
-        assertEquals(0, alien.getY());
-        assertTrue(board.isInGame());
+        comprobarAlien(alien, 167, 0, 1);
     }
 
     @Test
+    @DisplayName("UALIEN-10: y = min + 1 (166, 1, dir 1 -> x = 167, y = 1, sin invasión)")
     public void testUalien10YMinMasUno() {
         Alien alien = prepararUnicoAlien(166, 1, 1);
         ejecutarMetodoPrivado("update_aliens");
-        assertEquals(167, alien.getX());
-        assertEquals(1, alien.getY());
-        assertTrue(board.isInGame());
+        comprobarAlien(alien, 167, 1, 1);
     }
 
     @Test
+    @DisplayName("UALIEN-11: y = max - 1 (166, 277 -> sin invasión, inGame = true)")
     public void testUalien11YMaxMenosUno() {
-        prepararUnicoAlien(166, Commons.GROUND + Commons.ALIEN_HEIGHT - 1, 1);
+        Alien alien = prepararUnicoAlien(166, INVASION - 1, 1);
         ejecutarMetodoPrivado("update_aliens");
-        assertTrue(board.isInGame());
+        comprobarAlien(alien, 167, INVASION - 1, 1);
     }
 
     @Test
+    @DisplayName("UALIEN-12: y = max (166, 278 -> invasión: inGame = false, \"Invasion!\")")
     public void testUalien12YMax() {
-        prepararUnicoAlien(166, Commons.GROUND + Commons.ALIEN_HEIGHT, 1);
+        prepararUnicoAlien(166, INVASION, 1);
         ejecutarMetodoPrivado("update_aliens");
-        assertTrue(board.isInGame());
+        assertAll(
+                () -> assertFalse(board.isInGame(), "inGame"),
+                () -> assertEquals("Invasion!", board.getMessage(), "message"));
     }
 
     @Test
+    @DisplayName("UALIEN-13: y = max + 1 (166, 279 -> invasión: inGame = false, \"Invasion!\")")
     public void testUalien13YMaxMasUno() {
-        prepararUnicoAlien(166, Commons.GROUND + Commons.ALIEN_HEIGHT + 1, 1);
+        prepararUnicoAlien(166, INVASION + 1, 1);
         ejecutarMetodoPrivado("update_aliens");
-        assertFalse(board.isInGame());
-        assertEquals("Invasion!", board.getMessage());
+        assertAll(
+                () -> assertFalse(board.isInGame(), "inGame"),
+                () -> assertEquals("Invasion!", board.getMessage(), "message"));
     }
+
 
 
     // ==================== PRUEBAS DEL MÉTODO update_bomb() ====================
