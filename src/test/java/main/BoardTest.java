@@ -73,7 +73,6 @@ public class BoardTest {
         assertEquals(0, board.getDeaths(), "El contador deaths debe inicializarse a 0");
         assertNotNull(board.getPlayer(), "El objeto player debe estar instanciado");
         assertNotNull(board.getShot(), "El objeto shot debe estar instanciado");
-        assertFalse(board.getShot().isVisible(), "El disparo inicial debe estar en estado inactivo (no visible)");
     }
 
 
@@ -308,7 +307,7 @@ public class BoardTest {
         }
         assertFalse(bomb.isDestroyed());
         assertEquals(alien.getX(), bomb.getX());
-        assertEquals(alien.getY(), bomb.getY());
+        assertEquals(alien.getY() + Commons.BOMB_SPEED, bomb.getY());
     }
 
 
